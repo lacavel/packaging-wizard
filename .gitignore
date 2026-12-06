@@ -1,0 +1,9 @@
+*
+
+!src/
+!src/**
+!pom.xml
+!.gitignore
+!README.md
+!LICENSE
+!THIRD-PARTY-LICENSES.txt
