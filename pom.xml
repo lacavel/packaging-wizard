@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.lacavel</groupId>
   <artifactId>packaging-wizard</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <name>packaging-wizard</name>
   <description>Interactive CLI that builds native installers for Maven projects.</description>
   <url>https://github.com/lacavel/packaging-wizard</url>
