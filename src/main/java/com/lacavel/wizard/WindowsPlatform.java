@@ -53,8 +53,7 @@ class WindowsPlatform implements Platform {
   @Override
   public Path createInstaller(Descriptor d, ProjectInfo project, Path appImage, Path buildDir, Path outputDir)
       throws PackagingException {
-    String baseName = d.appName().replaceAll("\\s+", "-") + "-" + d.version() + "-windows-setup";
-    baseName = Utils.toFileName(baseName);
+    String baseName = d.installerBaseName("windows-setup");
 
     Path license = project.licenseFile() == null ? null : copyLicense(project.licenseFile(), buildDir);
     Path addOn = d.addOnPath() == null ? null : project.resolve(d.addOnPath());

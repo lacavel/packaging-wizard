@@ -5,10 +5,10 @@
 Run it from any directory: it asks a few questions, shows a summary, and on confirmation runs `mvn clean package`, bundles the jar with a trimmed Java runtime using `jpackage`, and wraps the result in a native installer for the platform it runs on.
 
 | Platform | Output                                           | Status    |
-| -------- | ------------------------------------------------ | --------- |
-| Windows  | `<App>-<version>-windows-setup.exe` (Inno Setup) | supported |
-| Linux    | `.deb` / `.rpm`                                  | planned   |
-| macOS    | `.dmg` / `.pkg`                                  | planned   |
+| -------- | ----------------------------------------------------- | --------- |
+| Windows  | `<app-name>-<version>-windows-setup.exe` (Inno Setup) | supported |
+| Linux    | `.deb` / `.rpm`                                       | planned   |
+| macOS    | `.dmg` / `.pkg`                                       | planned   |
 
 ## Features
 
@@ -59,14 +59,13 @@ Defaults come from your saved answers for the project first, then from its `pom.
 
 | Prompt              | Default                                                                   | Notes                                                                                                                                                 |
 | ------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App name            | `<name>` from the pom                                                     | Shown in the installer, Start menu and Apps & Features                                                                                                |
+| App name            | `<name>` from the pom                                                     | Shown in the installer, Start menu and Apps & Features. Also sets the install folder (`my_app`) and installer file (`my-app-…`) names                 |
 | Version             | pom version without qualifier                                             | Always read from the pom. Numeric only: `1.2.0-SNAPSHOT` becomes `1.2.0`                                                                              |
 | Publisher           | pom `<organization><name>`, else the first developer's `<name>` or `<id>` |                                                                                                                                                       |
 | App type            | `console`                                                                 | `console` or `gui`                                                                                                                                    |
 | Command name        | artifactId                                                                | Console apps only: the executable name users type                                                                                                     |
 | Add to PATH         | console: always offered                                                   | GUI apps: asked. The installer shows a checkbox, checked by default for console apps and unchecked for GUI apps. Uninstalling removes the PATH entry. |
 | Install for         | `user`                                                                    | `user`, `all-users`, or `ask` (the end user chooses when installing)                                                                                  |
-| Install folder name | App name                                                                  | Placed under the scope's base folder, see [Install locations](#install-locations)                                                                     |
 | App icon            | none                                                                      | `.ico` on Windows                                                                                                                                     |
 | Installer icon      | the app icon                                                              |                                                                                                                                                       |
 | Trim Java runtime   | yes                                                                       | Uses `jdeps` to bundle only the modules the app uses. Answer no if the app loads JDK modules by reflection.                                           |
@@ -79,7 +78,7 @@ After reviewing the summary, confirm to build the installer.
 
 ```text
 pkgwiz/
-├── My-App-1.2.0-windows-setup.exe
+├── my-app-1.2.0-windows-setup.exe
 └── build/              intermediate files (app image, generated setup.iss), wiped on each run
 ```
 
@@ -90,7 +89,7 @@ pkgwiz/
 | `user`      | `%LOCALAPPDATA%\Programs\<folder>` (no admin rights needed) |
 | `all-users` | `%ProgramFiles%\<folder>`                                   |
 
-The end user can still change the folder in the installer.
+`<folder>` is the app name in snake_case: `My App` installs to `my_app`. The end user can still change the folder in the installer.
 
 ### Installer extras
 

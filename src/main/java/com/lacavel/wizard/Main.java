@@ -162,9 +162,9 @@ public class Main {
 
     System.out.println(
         "\nInstaller created: " + RenderingUtils.stylizeString(installer.toString(), null));
-    if (Files.isDirectory(cwd.resolve(".git")) && !gitignoreMentionsPkgwiz(cwd)) {
+    if (Files.isDirectory(cwd.resolve(".git")) && !gitignoreMentionsPkgwiz(cwd))
       System.out.println("Tip: add pkgwiz/ to .gitignore");
-    }
+
     return 0;
   }
 
@@ -173,7 +173,7 @@ public class Main {
     Descriptor saved = ConfigStore.loadProject(project);
     GlobalConfig global = ConfigStore.loadGlobal();
 
-    String appName = prompter.promptForText("App name", or(saved.appName(), project.name()));
+    String appName = prompter.promptForAppName("App name", or(saved.appName(), project.name()));
     String version = prompter.promptForVersion("Version", project.numericVersion());
     String publisher =
         prompter.promptForText(
@@ -199,8 +199,6 @@ public class Main {
     InstallScope scope =
         prompter.promptForChoice(
             "Install for", InstallScope.values(), or(saved.installScope(), InstallScope.USER));
-    String installDirName =
-        prompter.promptForFolderName("Install folder name", or(saved.installDirName(), appName));
 
     String appIcon =
         prompter.promptForOptionalFile("App icon", saved.appIcon(), platform.iconExtension());
@@ -219,12 +217,11 @@ public class Main {
       addOnPath = null;
     }
     String addOnName = null;
-    if (addOnPath != null) {
+    if (addOnPath != null)
       addOnName =
           prompter.promptForText(
               "Add-on name shown in the installer",
               or(saved.addOnName(), project.resolve(addOnPath).getFileName().toString()));
-    }
 
     boolean trimRuntime =
         prompter.promptForBoolean(
@@ -238,7 +235,6 @@ public class Main {
         commandName,
         addToPath,
         scope,
-        installDirName,
         appIcon,
         installerIcon,
         trimRuntime,

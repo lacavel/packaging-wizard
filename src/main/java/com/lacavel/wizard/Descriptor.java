@@ -13,7 +13,6 @@ record Descriptor(
     String commandName,
     boolean addToPath,
     InstallScope installScope,
-    String installDirName,
     String appIcon,
     String installerIcon,
     boolean trimRuntime,
@@ -40,7 +39,7 @@ record Descriptor(
   }
 
   Descriptor() {
-    this(null, null, null, null, null, false, null, null, null, null, true, null, null);
+    this(null, null, null, null, null, false, null, null, null, true, null, null);
   }
 
   boolean isConsole() {
@@ -50,5 +49,15 @@ record Descriptor(
   /** Name of the native launcher (the .exe on Windows). */
   String launcherName() {
     return isConsole() ? commandName : Utils.toFileName(appName);
+  }
+
+  /** Install folder name, derived from the app name: "My App" -> "my_app". */
+  String installDirName() {
+    return Utils.toSnakeCase(appName);
+  }
+
+  /** Installer file name without extension: "My App" 1.2.0 -> "my-app-1.2.0-windows-setup". */
+  String installerBaseName(String platformSuffix) {
+    return Utils.toKebabCase(appName) + "-" + version + "-" + platformSuffix;
   }
 }

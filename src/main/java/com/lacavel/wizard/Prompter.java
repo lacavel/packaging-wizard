@@ -73,11 +73,18 @@ class Prompter {
                 : "Use letters, digits, '.', '_' or '-' only");
   }
 
-  String promptForFolderName(String prompt, String base) {
+  /**
+   * Free text that must contain a letter or digit, since the install folder and installer file
+   * names are derived from it.
+   */
+  String promptForAppName(String prompt, String base) {
     return prompt(
         prompt,
         base,
-        v -> v.equals(Utils.toFileName(v)) && !v.endsWith(".") ? null : "Not a valid folder name");
+        v ->
+            v.contains("\"")
+                ? "Double quotes are not allowed"
+                : Utils.toSnakeCase(v).isEmpty() ? "Must contain a letter or digit" : null);
   }
 
   /** Windows accepts at most four numeric components. */
