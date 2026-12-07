@@ -22,8 +22,11 @@ class WindowsPlatform implements Platform {
     GlobalConfig global = ConfigStore.loadGlobal();
     iscc = findIscc(global);
     while (iscc == null) {
-      String input = prompter.promptForOptionalText("Inno Setup 6 (ISCC.exe) not found. Enter its path, or leave blank to abort", null);
-      if (input == null) throw new PackagingException("Inno Setup 6 is required: https://jrsoftware.org/isdl.php");
+      String input =
+          prompter.promptForOptionalText(
+              "Inno Setup 6 (ISCC.exe) not found. Enter its path, or leave blank to abort", null);
+      if (input == null)
+        throw new PackagingException("Inno Setup 6 is required: https://jrsoftware.org/isdl.php");
       Path p = Path.of(input);
       if (Files.isDirectory(p)) p = p.resolve("ISCC.exe");
       if (Files.isRegularFile(p)) {
@@ -39,7 +42,8 @@ class WindowsPlatform implements Platform {
     return switch (d.installScope()) {
       case USER -> "%LOCALAPPDATA%\\Programs\\" + dir;
       case ALL_USERS -> "%ProgramFiles%\\" + dir;
-      case ASK -> "%LOCALAPPDATA%\\Programs\\" + dir + " or %ProgramFiles%\\" + dir + " (end user chooses)";
+      case ASK ->
+          "%LOCALAPPDATA%\\Programs\\" + dir + " or %ProgramFiles%\\" + dir + " (end user chooses)";
     };
   }
 
@@ -51,44 +55,48 @@ class WindowsPlatform implements Platform {
   }
 
   @Override
-  public Path createInstaller(Descriptor d, ProjectInfo project, Path appImage, Path buildDir, Path outputDir)
+  public Path createInstaller(
+      Descriptor d, ProjectInfo project, Path appImage, Path buildDir, Path outputDir)
       throws PackagingException {
     String baseName = d.installerBaseName("windows-setup");
 
-    Path license = project.licenseFile() == null ? null : copyLicense(project.licenseFile(), buildDir);
+    Path license =
+        project.licenseFile() == null ? null : copyLicense(project.licenseFile(), buildDir);
     Path addOn = d.addOnPath() == null ? null : project.resolve(d.addOnPath());
     boolean addOnIsDir = addOn != null && Files.isDirectory(addOn);
 
     String script;
     try {
-      script = Template.fromResource("/templates/windows/setup.iss", ";")
-          .set("appId", project.appId().toString().toUpperCase())
-          .set("appName", inno(d.appName()))
-          .set("appVersion", d.version())
-          .set("publisher", inno(d.publisher()))
-          .set("installDirName", inno(d.installDirName()))
-          .set("launcherName", inno(d.launcherName()))
-          .set("appImageDir", appImage.toAbsolutePath().toString())
-          .set("outputDir", outputDir.toAbsolutePath().toString())
-          .set("outputBaseName", inno(baseName))
-          .set("installerIcon", d.installerIcon())
-          .set("arch", innoArchitecture())
-          .set("addToPathFlags", d.isConsole() ? "" : "; Flags: unchecked")
-          .block("scopeUser", d.installScope() == Descriptor.InstallScope.USER)
-          .block("scopeAllUsers", d.installScope() == Descriptor.InstallScope.ALL_USERS)
-          .block("scopeAsk", d.installScope() == Descriptor.InstallScope.ASK)
-          .block("installerIcon", d.installerIcon() != null)
-          .block("gui", !d.isConsole())
-          .set("licenseFile", license == null ? "" : license.toString())
-          .set("addOnSource", addOn == null ? "" : addOn.toString())
-          .set("addOnFileName", addOn == null ? "" : inno(addOn.getFileName().toString()))
-          .set("addOnName", addOn == null ? "" : inno(d.addOnName()))
-          .block("addToPath", d.addToPath())
-          .block("license", license != null)
-          .block("addOn", addOn != null)
-          .block("addOnDir", addOnIsDir)
-          .block("addOnFile", addOn != null && !addOnIsDir)
-          .render();
+      script =
+          Template.fromResource("/templates/windows/setup.iss", ";")
+              .set("appId", project.appId().toString().toUpperCase())
+              .set("appName", inno(d.appName()))
+              .set("appVersion", d.version())
+              .set("publisher", inno(d.publisher()))
+              .set("installDirName", inno(d.installDirName()))
+              .set("launcherName", inno(d.launcherName()))
+              .set("appImageDir", appImage.toAbsolutePath().toString())
+              .set("outputDir", outputDir.toAbsolutePath().toString())
+              .set("outputBaseName", inno(baseName))
+              .set("installerIcon", d.installerIcon())
+              .set("arch", innoArchitecture())
+              .set("addToPathFlags", d.isConsole() ? "" : "; Flags: unchecked")
+              .block("scopeUser", d.installScope() == Descriptor.InstallScope.USER)
+              .block("scopeAllUsers", d.installScope() == Descriptor.InstallScope.ALL_USERS)
+              .block("scopeAsk", d.installScope() == Descriptor.InstallScope.ASK)
+              .block("installerIcon", d.installerIcon() != null)
+              .block("gui", !d.isConsole())
+              .set("licenseFile", license == null ? "" : license.toString())
+              .set("addOnSource", addOn == null ? "" : addOn.toString())
+              .set("addOnFileName", addOn == null ? "" : inno(addOn.getFileName().toString()))
+              .set("addOnName", addOn == null ? "" : inno(d.addOnName()))
+              .set("licenseFiles", innoLicenseFiles(project.licenseFiles()))
+              .block("addToPath", d.addToPath())
+              .block("license", license != null)
+              .block("addOn", addOn != null)
+              .block("addOnDir", addOnIsDir)
+              .block("addOnFile", addOn != null && !addOnIsDir)
+              .render();
     } catch (IOException e) {
       throw new PackagingException(e.getMessage());
     }
@@ -102,7 +110,8 @@ class WindowsPlatform implements Platform {
     }
 
     System.out.println("Compiling installer with Inno Setup...");
-    ProcessRunner.run(List.of(iscc.toString(), "/Qp", iss.toString()), buildDir, "Inno Setup (ISCC.exe)");
+    ProcessRunner.run(
+        List.of(iscc.toString(), "/Qp", iss.toString()), buildDir, "Inno Setup (ISCC.exe)");
     return outputDir.resolve(baseName + ".exe");
   }
 
@@ -112,7 +121,8 @@ class WindowsPlatform implements Platform {
       String text = Files.readString(source, StandardCharsets.UTF_8);
       if (!text.startsWith("\uFEFF")) text = "\uFEFF" + text;
       Path target = buildDir.resolve("license.txt");
-      Files.writeString(target, text.replace("\r\n", "\n").replace("\n", "\r\n"), StandardCharsets.UTF_8);
+      Files.writeString(
+          target, text.replace("\r\n", "\n").replace("\n", "\r\n"), StandardCharsets.UTF_8);
       return target;
     } catch (IOException e) {
       throw new PackagingException("Could not read " + source + ": " + e.getMessage());
@@ -120,7 +130,8 @@ class WindowsPlatform implements Platform {
   }
 
   private static Path findIscc(GlobalConfig global) {
-    if (global.isccPath() != null && Files.isRegularFile(Path.of(global.isccPath()))) return Path.of(global.isccPath());
+    if (global.isccPath() != null && Files.isRegularFile(Path.of(global.isccPath())))
+      return Path.of(global.isccPath());
 
     Path onPath = Utils.findOnPath("ISCC");
     if (onPath != null) return onPath;
@@ -129,7 +140,8 @@ class WindowsPlatform implements Platform {
     for (String env : new String[] {"ProgramFiles(x86)", "ProgramFiles"}) {
       if (System.getenv(env) != null) bases.add(System.getenv(env));
     }
-    if (System.getenv("LOCALAPPDATA") != null) bases.add(System.getenv("LOCALAPPDATA") + "\\Programs");
+    if (System.getenv("LOCALAPPDATA") != null)
+      bases.add(System.getenv("LOCALAPPDATA") + "\\Programs");
     for (String base : bases) {
       Path p = Path.of(base, "Inno Setup 6", "ISCC.exe");
       if (Files.isRegularFile(p)) return p;
@@ -138,6 +150,27 @@ class WindowsPlatform implements Platform {
   }
 
   /** In Inno Setup values a literal "{" must be doubled, otherwise it starts a constant. */
+  private static String innoLicenseFiles(List<Path> files) {
+    StringBuilder out = new StringBuilder();
+    for (Path p : files) {
+      String source = inno(p.toAbsolutePath().toString());
+      if (Files.isDirectory(p)) {
+        out.append("Source: \"")
+            .append(source)
+            .append("\\*\"; DestDir: \"{app}\\")
+            .append(inno(p.getFileName().toString()))
+            .append(
+                "\"; Flags: ignoreversion recursesubdirs createallsubdirs"
+                    + " skipifsourcedoesntexist\n");
+      } else {
+        out.append("Source: \"")
+            .append(source)
+            .append("\"; DestDir: \"{app}\"; Flags: ignoreversion\n");
+      }
+    }
+    return out.toString().stripTrailing();
+  }
+
   private static String inno(String value) {
     return value == null ? "" : value.replace("{", "{{");
   }

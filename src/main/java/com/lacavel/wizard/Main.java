@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.stream.Collectors;
 import org.jline.reader.EndOfFileException;
 import org.jline.reader.UserInterruptException;
 import org.jline.terminal.Terminal;
@@ -213,7 +214,7 @@ public class Main {
       System.out.println(
           "  '"
               + project.resolve(addOnPath).getFileName()
-              + "' clashes with the app's own folders, no add-on will be bundled");
+              + "' clashes with the app's own files, no add-on will be bundled");
       addOnPath = null;
     }
     String addOnName = null;
@@ -268,6 +269,15 @@ public class Main {
                   ? project.licenseFile().getFileName().toString()
                   : "none (no LICENSE file)",
               null),
+      "License files: "
+          + RenderingUtils.stylizeString(
+              project.licenseFiles().isEmpty()
+                  ? "none"
+                  : project.licenseFiles().stream()
+                          .map(p -> p.getFileName() + (Files.isDirectory(p) ? "\\" : ""))
+                          .collect(Collectors.joining(", "))
+                      + " -> <install dir>",
+              null),
       "Add-on: "
           + RenderingUtils.stylizeString(
               d.addOnPath() == null
@@ -293,7 +303,7 @@ public class Main {
   /** jpackage's own layout: the add-on must not land on top of it. */
   static boolean isReservedName(Path addOn) {
     String name = addOn.getFileName() == null ? "" : addOn.getFileName().toString().toLowerCase();
-    return name.equals("app") || name.equals("runtime");
+    return name.equals("app") || name.equals("runtime") || ProjectInfo.isLicenseName(name);
   }
 
   private static boolean gitignoreMentionsPkgwiz(Path dir) {

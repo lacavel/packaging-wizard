@@ -64,6 +64,7 @@ Type: filesandordirs; Name: "{app}\app"
 
 [Files]
 Source: "${appImageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+${licenseFiles}
 ; addOnDir:start
 Source: "${addOnSource}\*"; DestDir: "{app}\${addOnFileName}"; Components: addon; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 ; addOnDir:end

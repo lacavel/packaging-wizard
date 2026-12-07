@@ -3,11 +3,14 @@ package com.lacavel.wizard;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -50,6 +53,24 @@ record ProjectInfo(
       if (Files.isRegularFile(p)) return p;
     }
     return null;
+  }
+
+  private static final Pattern LICENSE_NAME =
+      Pattern.compile("(licen[cs]e|copying|notice|third[-_ ]?party).*", Pattern.CASE_INSENSITIVE);
+
+  static boolean isLicenseName(String fileName) {
+    return LICENSE_NAME.matcher(fileName).matches();
+  }
+
+  List<Path> licenseFiles() {
+    try (Stream<Path> entries = Files.list(dir)) {
+      return entries
+          .filter(p -> isLicenseName(p.getFileName().toString()))
+          .sorted()
+          .toList();
+    } catch (IOException e) {
+      return List.of();
+    }
   }
 
   /** Resolves a path typed by the user against the project directory. */

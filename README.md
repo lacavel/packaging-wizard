@@ -96,7 +96,8 @@ pkgwiz/
 These need no prompt:
 
 - **License page:** shown when the project root has a `LICENSE`, `LICENSE.txt` or `LICENSE.md` file.
-- **Add-on:** when set, the installer shows a checkbox list: _Main application_ (always installed, can't be unchecked) and the add-on under the name you gave it (checked by default). A folder such as `engines/` installs to `<install dir>\engines`, next to the app's `.exe`, under whatever path the user picked. The names `app` and `runtime` are reserved by the app image.
+- **License files:** every file or folder in the project root whose name starts with `LICENSE`, `LICENCE`, `COPYING`, `NOTICE` or `THIRD-PARTY` (any case, e.g. `THIRD-PARTY-LICENSES.txt`, `NOTICE.md`, `LICENSES/`) is installed as-is into the install dir, as part of the main application. Add-ons can't use these names.
+- **Add-on:** when set, the installer shows a checkbox list: _Main application_ (always installed, can't be unchecked) and the add-on under the name you gave it (checked by default). A folder such as `engines/` installs to `<install dir>\engines`, next to the app's `.exe`, under whatever path the user picked. The names `app` and `runtime` are reserved by the app image, and license file names are reserved too.
 - **GUI apps:** get a Start menu shortcut, an optional desktop shortcut, and a "Launch" checkbox at the end of the install.
 
 ### Which jar is packaged
